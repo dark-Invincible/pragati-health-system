@@ -1,0 +1,353 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRAGATI - AI Health Monitor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background particles */
+    .particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      animation: float 15s infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.4; }
+      90% { opacity: 0.4; }
+      100% { transform: translateY(-1000px) translateX(100px); opacity: 0; }
+    }
+
+    .container {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 550px;
+      width: 100%;
+      padding: 50px 45px;
+      z-index: 1;
+      animation: slideIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(50px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .robot-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .logo h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .logo p {
+      color: #64748b;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      color: #1e293b;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .required { color: #ef4444; }
+
+    input, select {
+      width: 100%;
+      padding: 16px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.3s;
+      background: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 35px;
+    }
+
+    button {
+      flex: 1;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: 'Inter', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-register {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .btn-register:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-register:active {
+      transform: translateY(-1px);
+    }
+
+    .btn-skip {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .btn-skip:hover {
+      background: #e2e8f0;
+    }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: none;
+      text-align: center;
+      font-weight: 600;
+      animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .alert.success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #10b981;
+    }
+
+    .alert.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #ef4444;
+    }
+
+    .quick-links {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 2px solid #f1f5f9;
+    }
+
+    .quick-links a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0 12px;
+      font-size: 14px;
+      transition: all 0.3s;
+      display: inline-block;
+    }
+
+    .quick-links a:hover {
+      color: #764ba2;
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 35px 25px; }
+      .logo h1 { font-size: 2rem; }
+      .btn-group { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+    <div class="logo">
+      <div class="robot-icon">🤖</div>
+      <h1>PRAGATI</h1>
+      <p>AI-Powered Health Monitoring System</p>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="regForm">
+      <div class="form-group">
+        <label>Full Name <span class="required">*</span></label>
+        <input type="text" id="name" placeholder="Enter your full name" required autocomplete="name">
+      </div>
+
+      <div class="form-group">
+        <label>Age <span class="required">*</span></label>
+        <input type="number" id="age" placeholder="Enter your age" min="1" max="120" required>
+      </div>
+
+      <div class="form-group">
+        <label>Gender <span class="required">*</span></label>
+        <select id="gender" required>
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Contact Number <span class="required">*</span></label>
+        <input type="tel" id="contact" placeholder="+91 98765 43210" required autocomplete="tel">
+      </div>
+
+      <div class="form-group">
+        <label>Blood Group</label>
+        <select id="bloodGroup">
+          <option value="">Optional</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn-register">✓ Register & Start</button>
+        <button type="button" class="btn-skip" onclick="skip()">Skip →</button>
+      </div>
+    </form>
+
+    <div class="quick-links">
+      <a href="/doctor.html">👨‍⚕️ Doctor</a>
+      <a href="/controller.html">🎛️ Controller</a>
+      <a href="/database.html">💾 Database</a>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Create animated particles
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.animationDelay = Math.random() * 15 + 's';
+      particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+      particlesContainer.appendChild(particle);
+    }
+
+    const socket = io();
+    const regForm = document.getElementById('regForm');
+    const alertBox = document.getElementById('alertBox');
+
+    regForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const data = {
+        name: document.getElementById('name').value.trim(),
+        age: parseInt(document.getElementById('age').value),
+        gender: document.getElementById('gender').value,
+        contact: document.getElementById('contact').value.trim(),
+        bloodGroup: document.getElementById('bloodGroup').value
+      };
+
+      if (!data.name || !data.gender || !data.contact) {
+        showAlert('⚠️ Please fill all required fields', 'error');
+        return;
+      }
+
+      socket.emit('register-patient', data);
+      showAlert('✅ Registration Successful! Redirecting...', 'success');
+
+      setTimeout(() => {
+        window.location.href = '/main.html';
+      }, 1500);
+    });
+
+    function skip() {
+      if (confirm('⚠️ Skip registration? Doctor will not see your details.\n\nContinue anyway?')) {
+        window.location.href = '/main.html';
+      }
+    }
+
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type}`;
+      alertBox.style.display = 'block';
+
+      if (type === 'error') {
+        setTimeout(() => alertBox.style.display = 'none', 3000);
+      }
+    }
+  </script>
+</body>
+</html>

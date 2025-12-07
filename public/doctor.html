@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRAGATI - Doctor Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+      padding: 25px 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.95;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 30px;
+    }
+
+    /* Patient Info Card */
+    .patient-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+      border-left: 6px solid #10b981;
+    }
+
+    .patient-card h2 {
+      color: #059669;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .patient-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .info-item {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      padding: 18px;
+      border-radius: 14px;
+      border-left: 4px solid #10b981;
+    }
+
+    .info-label {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-value {
+      font-size: 1.2rem;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .no-patient {
+      text-align: center;
+      padding: 40px;
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 1.1rem;
+    }
+
+    /* Vitals Section */
+    .vitals-section {
+      margin-bottom: 30px;
+    }
+
+    .vitals-section h2 {
+      color: #059669;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    .vital-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+      border-top: 4px solid #10b981;
+    }
+
+    .vital-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .vital-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .vital-title {
+      font-size: 0.9rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .vital-value {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #059669, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+
+    .vital-unit {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* Prescription Section */
+    .prescription-section {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border-left: 6px solid #10b981;
+    }
+
+    .prescription-section h2 {
+      color: #059669;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      min-height: 140px;
+      resize: vertical;
+      transition: all 0.3s;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .btn-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: 'Inter', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-info {
+      background: linear-gradient(135deg, #06b6d4, #0891b2);
+      color: white;
+    }
+
+    .btn-info:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+    }
+
+    /* Quick Links */
+    .quick-links {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 25px;
+      border-top: 2px solid #e5e7eb;
+    }
+
+    .quick-links a {
+      color: #059669;
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0 15px;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+
+    .quick-links a:hover {
+      color: #10b981;
+      text-decoration: underline;
+    }
+
+    /* Status Indicator */
+    .status-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: blink 2s infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @media (max-width: 768px) {
+      .vitals-grid { grid-template-columns: repeat(2, 1fr); }
+      .btn-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>👨‍⚕️ PRAGATI Doctor Dashboard</h1>
+    <p><span class="status-indicator"></span>Real-time Patient Monitoring System</p>
+  </header>
+
+  <div class="container">
+    <!-- Patient Information Card -->
+    <div class="patient-card">
+      <h2>📋 Current Patient Information</h2>
+      <div id="patientInfo" class="patient-info-grid">
+        <div class="no-patient">⏳ Waiting for patient registration...</div>
+      </div>
+    </div>
+
+    <!-- Real-time Vitals -->
+    <div class="vitals-section">
+      <h2>💓 Live Vital Signs Monitor</h2>
+      <div class="vitals-grid">
+        <div class="vital-card">
+          <div class="vital-icon">❤️</div>
+          <div class="vital-title">Heart Rate</div>
+          <div class="vital-value" id="hr">--</div>
+          <div class="vital-unit">bpm</div>
+        </div>
+
+        <div class="vital-card">
+          <div class="vital-icon">🫁</div>
+          <div class="vital-title">SpO₂</div>
+          <div class="vital-value" id="spo2">--</div>
+          <div class="vital-unit">%</div>
+        </div>
+
+        <div class="vital-card">
+          <div class="vital-icon">🌡️</div>
+          <div class="vital-title">Temperature</div>
+          <div class="vital-value" id="temp">--</div>
+          <div class="vital-unit">°C</div>
+        </div>
+
+        <div class="vital-card">
+          <div class="vital-icon">🩺</div>
+          <div class="vital-title">Blood Pressure</div>
+          <div class="vital-value" id="bp">--</div>
+          <div class="vital-unit">mmHg</div>
+        </div>
+
+        <div class="vital-card">
+          <div class="vital-icon">😰</div>
+          <div class="vital-title">Anxiety</div>
+          <div class="vital-value" id="anxiety">--</div>
+          <div class="vital-unit">level</div>
+        </div>
+
+        <div class="vital-card">
+          <div class="vital-icon">🧠</div>
+          <div class="vital-title">Stress</div>
+          <div class="vital-value" id="stress">--</div>
+          <div class="vital-unit">level</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prescription Section -->
+    <div class="prescription-section">
+      <h2>📝 Write Prescription</h2>
+      <textarea id="prescText" placeholder="Enter your medical prescription and recommendations here...&#10;&#10;Example:&#10;• Take rest for 2-3 days&#10;• Drink plenty of water&#10;• Prescribed medications: [List medicines]&#10;• Follow-up visit after 7 days"></textarea>
+      
+      <div class="btn-actions">
+        <button class="btn-primary" onclick="sendPrescription()">📤 Send to Patient</button>
+        <button class="btn-secondary" onclick="startVideoCall()">📞 Start Video Call</button>
+        <button class="btn-info" onclick="viewDatabase()">💾 View Database</button>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links">
+      <a href="/">🏠 Home</a>
+      <a href="/main.html">📊 Patient Dashboard</a>
+      <a href="/controller.html">🎛️ Controller</a>
+      <a href="/database.html">💾 Database</a>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let currentPatient = null;
+
+    // Update Vitals
+    function updateVitals(data) {
+      document.getElementById('hr').textContent = data.hr;
+      document.getElementById('spo2').textContent = data.spo2;
+      document.getElementById('temp').textContent = data.temp;
+      document.getElementById('bp').textContent = data.bp;
+      document.getElementById('anxiety').textContent = data.anxiety;
+      document.getElementById('stress').textContent = data.stress.toFixed(1);
+    }
+
+    // Display Patient Info
+    function updatePatientInfo(patient) {
+      currentPatient = patient;
+      const container = document.getElementById('patientInfo');
+      
+      container.innerHTML = `
+        <div class="info-item">
+          <div class="info-label">👤 Patient Name</div>
+          <div class="info-value">${patient.name}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">🎂 Age</div>
+          <div class="info-value">${patient.age} years</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">⚧ Gender</div>
+          <div class="info-value">${patient.gender}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">📱 Contact</div>
+          <div class="info-value">${patient.contact}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">🩸 Blood Group</div>
+          <div class="info-value">${patient.bloodGroup || 'N/A'}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">📅 Registered At</div>
+          <div class="info-value">${patient.registeredAt}</div>
+        </div>
+      `;
+
+      console.log('Patient info updated:', patient.name);
+    }
+
+    // Send Prescription
+    function sendPrescription() {
+      const text = document.getElementById('prescText').value.trim();
+      
+      if (!text) {
+        alert('⚠️ Please enter a prescription first!');
+        return;
+      }
+
+      if (!currentPatient) {
+        alert('⚠️ No patient registered yet!');
+        return;
+      }
+
+      socket.emit('doctor-prescription', text);
+      alert('✅ Prescription sent to patient dashboard!');
+      
+      // Clear textarea after sending
+      document.getElementById('prescText').value = '';
+      
+      console.log('Prescription sent:', text);
+    }
+
+    // Start Video Call
+    function startVideoCall() {
+      if (!currentPatient) {
+        alert('⚠️ No patient registered yet!');
+        return;
+      }
+
+      const customLink = prompt('Enter video call link (or leave blank for Google Meet):');
+      const link = customLink && customLink.trim() ? customLink.trim() : 'https://meet.google.com/new';
+      
+      socket.emit('doctor-call', link);
+      alert('📞 Video call invitation sent to patient!');
+      
+      // Open in new tab
+      window.open(link, '_blank');
+      
+      console.log('Video call initiated:', link);
+    }
+
+    // View Database
+    function viewDatabase() {
+      window.open('/database.html', '_blank');
+    }
+
+    // Socket Events
+    socket.on('doctor-data', updateVitals);
+    socket.on('sensor-data', updateVitals);
+    socket.on('patient-registered', updatePatientInfo);
+    socket.on('current-patient', updatePatientInfo);
+
+    console.log('👨‍⚕️ Doctor Dashboard Connected');
+  </script>
+</body>
+</html>

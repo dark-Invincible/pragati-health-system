@@ -1,0 +1,20 @@
+{
+  "name": "pragati-ai-nurse-final",
+  "version": "3.0.0",
+  "description": "PRAGATI - AI-Powered Health Monitoring System",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "dotenv": "^17.2.3"
+  },
+  "keywords": ["healthcare", "iot", "ai", "real-time"],
+  "author": "PRAGATI Team",
+  "license": "MIT"
+}
